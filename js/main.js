@@ -19,34 +19,40 @@ const nacimiento = 2018;
 
 console.log(nacimiento)
 
-/*
-//Valor primitivo
 
-
-//prompt
-let pasta = prompt("Ingrese la variedad de pasta que desea:");
-console.log("pasta: " + pasta)
-
-//parseInt
-
-let numeroA = parseInt(prompt("Ingrese cantidad de pasta clasica que desea:"));
-let numeroB = parseInt(prompt("Ingrese cantidad de pasta dulce que desea:"));
-let resultado = numeroA + numeroB;
-console.log(resultado)
-
-//parsefloat
-
-let precioA = parseFloat(prompt("Ingrese el precio de la pasta clasica:"));
-let precioB = parseFloat(prompt("Ingrese el precio de la pasta dulce:"));
-let resultado2 = precioA + precioB;
-console.log(resultado2)
-    
-
-*/
 
 
 
 //control de flujo : stock: pedidos de pastas de mani
+
+const stockDisponible = {
+  "1": 30,
+  "2": 30,
+  "3": 25,
+  "4": 25,
+  "5": 20,
+  "6": 20
+};
+
+// FUNCION FLECHA
+const Haystock = (stock, cantidad) => {
+  return cantidad > 0 && cantidad <= stock;
+};
+
+// FUNCION EXPRESADA
+const aplicarDescuento = function(total) {
+  if (total > 20000) {
+    return total - (total * 0.10);
+  }
+
+  return total;
+};
+
+// FUNCION DECLARADA
+function registrarVenta(nombreCliente, totalFinal) {
+  console.log(`Venta registrada a nombre de: ${nombreCliente}`);
+  console.log(`Total pagado: $${totalFinal}`);
+}
 
 
 let totalGeneral = 0;
@@ -104,14 +110,35 @@ while (seguirComprando) {
 
     // Validación condicional (if / else)
     if (precioUnitario > 0) {
-      let cantidad = parseInt(prompt(`¿Qué cantidad de ${nombreVariedad} querés?`));
+      const cantidadIngresada = prompt(
+        `¿Qué cantidad de ${nombreVariedad} querés? Stock disponible: ${stockDisponible[pastademani]}`
+      );
 
-      if (!isNaN(cantidad) && cantidad > 0) {
-        let subtotal = precioUnitario * cantidad;
-        totalGeneral += subtotal;
-        console.log(`Agregaste ${cantidad}x ${nombreVariedad} ($${subtotal}). Total acumulado: $${totalGeneral}`);
+      if (cantidadIngresada === null) {
+        alert("La carga de cantidad fue cancelada.");
       } else {
-        alert("Cantidad no válida. No se agregó este producto.");
+        const cantidad = parseInt(cantidadIngresada);
+        const hayStock = Haystock(stockDisponible[pastademani], cantidad);
+
+        if (hayStock) {
+          const subtotal = precioUnitario * cantidad;
+          stockDisponible[pastademani] -= cantidad;
+          totalGeneral += subtotal;
+
+          console.log(
+            `Agregaste ${cantidad}x ${nombreVariedad} ($${subtotal}). ` +
+            `Stock restante: ${stockDisponible[pastademani]}`
+          );
+          alert(
+            `Agregaste ${cantidad}x ${nombreVariedad}.\n` +
+            `Subtotal agregado: $${subtotal}`
+          );
+        } else {
+          alert(
+            `Cantidad no válida o sin stock suficiente. Stock disponible: ` +
+            `${stockDisponible[pastademani]}.`
+          );
+        }
       }
     }
   }
@@ -119,10 +146,36 @@ while (seguirComprando) {
 
 // Salida final
 if (totalGeneral > 0) {
-  alert(`¡Gracias por tu compra! El total final a pagar es: $${totalGeneral}`);
-  console.log(`Compra finalizada. Total: $${totalGeneral}`);
+  const totalConDescuento = aplicarDescuento(totalGeneral);
+  const montoDescuento = totalGeneral - totalConDescuento;
+
+  let nombreCliente = prompt("¿Quién compra la pasta de maní?");
+
+  if (nombreCliente === null || nombreCliente.trim() === "") {
+    nombreCliente = "Cliente sin identificar";
+  }
+
+  registrarVenta(nombreCliente, totalConDescuento);
+
+  alert(
+    `¡Gracias por tu compra, ${nombreCliente}!\n` +
+    `Subtotal: $${totalGeneral}\n` +
+    `Descuento: $${montoDescuento}\n` +
+    `Total final a pagar: $${totalConDescuento}`
+  );
+  console.log(
+    `Compra finalizada. Subtotal: $${totalGeneral}. ` +
+    `Descuento: $${montoDescuento}. Total: $${totalConDescuento}`
+  );
 } else {
   alert("No realizaste ningún pedido.");
   console.log("No se registró ninguna compra.");
 }
+
+
+
+
+
+
+
 
